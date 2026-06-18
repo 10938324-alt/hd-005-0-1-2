@@ -1,6 +1,6 @@
 <script setup>
 import { reactive, ref } from 'vue';
-import { TOOL_CATEGORIES, TOOL_CONDITIONS, TOOL_STATUSES } from '../constants/toolOptions';
+import { TOOL_CATEGORIES, TOOL_CONDITIONS, TOOL_STATUSES, COMMUNITIES } from '../constants/toolOptions';
 
 const emit = defineEmits(['submit']);
 
@@ -8,6 +8,7 @@ const emptyForm = {
   name: '',
   category: TOOL_CATEGORIES[0],
   condition: TOOL_CONDITIONS[2],
+  community: '',
   location: '',
   pricing: '免费借用',
   availability: '',
@@ -19,6 +20,8 @@ const emptyForm = {
 
 const form = reactive({ ...emptyForm });
 const photoName = ref('');
+
+const communityOptions = COMMUNITIES.filter((c) => c.value !== 'all');
 
 function resetForm() {
   Object.assign(form, emptyForm);
@@ -38,7 +41,7 @@ function handlePhoto(event) {
 }
 
 function submitForm() {
-  if (!form.name.trim() || !form.location.trim() || !form.contact.trim() || !form.ownerName.trim()) {
+  if (!form.name.trim() || !form.community || !form.location.trim() || !form.contact.trim() || !form.ownerName.trim()) {
     return;
   }
 
@@ -83,8 +86,16 @@ function submitForm() {
     </div>
 
     <label>
+      所在社区
+      <select v-model="form.community" required>
+        <option value="" disabled>请选择小区</option>
+        <option v-for="c in communityOptions" :key="c.value" :value="c.value">{{ c.label }}</option>
+      </select>
+    </label>
+
+    <label>
       存放位置
-      <input v-model="form.location" required placeholder="所在小区或区域" />
+      <input v-model="form.location" required placeholder="楼栋号、门牌号等详细位置" />
     </label>
 
     <div class="form-grid">

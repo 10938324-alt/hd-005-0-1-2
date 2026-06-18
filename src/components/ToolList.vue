@@ -1,7 +1,9 @@
 <script setup>
+import { computed } from 'vue';
+import { COMMUNITIES } from '../constants/toolOptions';
 import { averageRating } from '../utils/ratings';
 
-defineProps({
+const props = defineProps({
   tools: {
     type: Array,
     required: true
@@ -13,6 +15,11 @@ defineProps({
 });
 
 defineEmits(['select']);
+
+function getCommunityLabel(value) {
+  const found = COMMUNITIES.find((c) => c.value === value);
+  return found ? found.label : value;
+}
 </script>
 
 <template>
@@ -32,6 +39,7 @@ defineEmits(['select']);
           <h3>{{ tool.name }}</h3>
           <span class="status-pill" :class="`status-${tool.status}`">{{ tool.status }}</span>
         </div>
+        <span class="community-pill">{{ getCommunityLabel(tool.community) }}</span>
         <p>{{ tool.category }} · {{ tool.condition }} · {{ tool.location }}</p>
         <div class="meta-row">
           <span>{{ tool.pricing }}</span>

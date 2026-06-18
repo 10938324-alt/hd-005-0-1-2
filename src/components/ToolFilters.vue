@@ -34,10 +34,10 @@ const emit = defineEmits(['update:modelValue', 'clear']);
         </select>
       </label>
       <label>
-        区域
+        位置细节
         <input
           :value="modelValue.location"
-          placeholder="输入小区或区域"
+          placeholder="楼栋号、门牌号等"
           @input="$emit('update:modelValue', { ...modelValue, location: $event.target.value })"
         />
       </label>

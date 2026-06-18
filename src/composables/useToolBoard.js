@@ -1,5 +1,5 @@
 import { computed, ref, watch } from 'vue';
-import { loadTools, resetTools, saveTools } from '../services/storageService';
+import { loadTools, resetTools, saveTools, loadSelectedCommunity, saveSelectedCommunity } from '../services/storageService';
 import { averageRating, favorableRate, leaderboardScore } from '../utils/ratings';
 
 const defaultFilters = {
@@ -19,6 +19,7 @@ function byNewest(first, second) {
 
 export function useToolBoard() {
   const tools = ref(loadTools());
+  const selectedCommunity = ref(loadSelectedCommunity());
   const filters = ref({ ...defaultFilters });
   const selectedToolId = ref(tools.value[0]?.id ?? '');
 
@@ -33,11 +34,22 @@ export function useToolBoard() {
     { deep: true }
   );
 
+  watch(selectedCommunity, (value) => {
+    saveSelectedCommunity(value);
+  });
+
+  const communityTools = computed(() => {
+    if (selectedCommunity.value === 'all') {
+      return tools.value;
+    }
+    return tools.value.filter((tool) => tool.community === selectedCommunity.value);
+  });
+
   const filteredTools = computed(() => {
     const keyword = filters.value.keyword.trim().toLowerCase();
     const location = filters.value.location.trim().toLowerCase();
 
-    return tools.value
+    return communityTools.value
       .filter((tool) => filters.value.category === '全部' || tool.category === filters.value.category)
       .filter((tool) => filters.value.status === '全部' || tool.status === filters.value.status)
       .filter((tool) => !location || tool.location.toLowerCase().includes(location))
@@ -56,14 +68,14 @@ export function useToolBoard() {
   });
 
   const stats = computed(() => ({
-    total: tools.value.length,
-    available: tools.value.filter((tool) => tool.status === '可借用').length,
-    shared: tools.value.reduce((total, tool) => total + Number(tool.shareCount || 0), 0),
-    average: averageRating(tools.value.flatMap((tool) => tool.ownerReviews))
+    total: communityTools.value.length,
+    available: communityTools.value.filter((tool) => tool.status === '可借用').length,
+    shared: communityTools.value.reduce((total, tool) => total + Number(tool.shareCount || 0), 0),
+    average: averageRating(communityTools.value.flatMap((tool) => tool.ownerReviews))
   }));
 
   const leaderboard = computed(() => {
-    return [...tools.value]
+    return [...communityTools.value]
       .map((tool) => ({
         ownerName: tool.ownerName,
         toolName: tool.name,
@@ -75,6 +87,10 @@ export function useToolBoard() {
       .sort((first, second) => second.score - first.score)
       .slice(0, 8);
   });
+
+  function setCommunity(community) {
+    selectedCommunity.value = community;
+  }
 
   function addTool(payload) {
     const tool = {
@@ -124,12 +140,15 @@ export function useToolBoard() {
 
   return {
     tools,
+    selectedCommunity,
     filters,
     selectedToolId,
+    communityTools,
     filteredTools,
     selectedTool,
     stats,
     leaderboard,
+    setCommunity,
     addTool,
     updateStatus,
     addReview,

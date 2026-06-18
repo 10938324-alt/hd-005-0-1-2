@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { TOOL_STATUSES } from '../constants/toolOptions';
+import { TOOL_STATUSES, COMMUNITIES } from '../constants/toolOptions';
 import { averageRating, favorableRate } from '../utils/ratings';
 import ReviewForm from './ReviewForm.vue';
 
@@ -15,6 +15,12 @@ const emit = defineEmits(['status-change', 'review']);
 
 const ownerAverage = computed(() => (props.tool ? averageRating(props.tool.ownerReviews) : 0));
 const ownerGoodRate = computed(() => (props.tool ? favorableRate(props.tool.ownerReviews) : 0));
+
+const communityLabel = computed(() => {
+  if (!props.tool?.community) return '未设置';
+  const found = COMMUNITIES.find((c) => c.value === props.tool.community);
+  return found ? found.label : props.tool.community;
+});
 
 function submitReview(target, review) {
   emit('review', target, review);
@@ -37,6 +43,10 @@ function submitReview(target, review) {
         <select :value="tool.status" @change="emit('status-change', $event.target.value)">
           <option v-for="status in TOOL_STATUSES" :key="status" :value="status">{{ status }}</option>
         </select>
+      </div>
+
+      <div class="community-tag">
+        🏘️ {{ communityLabel }}
       </div>
 
       <dl class="detail-grid">

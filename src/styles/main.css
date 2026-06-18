@@ -318,6 +318,27 @@ textarea:focus {
   background: #7c4b4b;
 }
 
+.community-pill {
+  display: inline-block;
+  padding: 3px 8px;
+  margin: 4px 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #24463c;
+  background: #e0ebe6;
+  border-radius: 4px;
+}
+
+.community-tag {
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #24463c;
+  background: linear-gradient(135deg, #e0ebe6 0%, #f0f7f3 100%);
+  border-radius: 8px;
+  border: 1px solid rgba(36, 70, 60, 0.15);
+}
+
 .detail-panel {
   position: sticky;
   top: 16px;
